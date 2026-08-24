@@ -12,6 +12,20 @@ def api_manager():
     yield ApiManager(session)
     session.close()
 
+@pytest.fixture()
+def manager_manager(registered_manager):
+    session = requests.Session()
+    manager = ApiManager(session)
+
+    manager.auth_api.authenticate(
+        (
+            registered_manager["email"],
+            registered_manager["password"]
+        )
+    )
+    yield manager
+    session.close()
+
 @pytest.fixture
 def registered_user(api_manager):
     user_data = UserData.registration_data()
